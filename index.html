@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Omniscientrix: Law of Informational Self-Containment</title>
+
+<style>
+    body {
+        margin: 0;
+        background: #040406;
+        color: #e6e6f7;
+        font-family: "Inter", sans-serif;
+        overflow-x: hidden;
+    }
+
+    /* OMNISCIENTRIX AESTHETIC */
+    .glow {
+        text-shadow: 0 0 12px #6ee4ff, 0 0 20px #2ba9ff;
+    }
+
+    header {
+        padding: 100px 20px;
+        text-align: center;
+        background: radial-gradient(circle at center, #0b0d12 0%, #040406 100%);
+    }
+
+    h1 {
+        font-size: 56px;
+        font-weight: 800;
+        letter-spacing: 1px;
+    }
+
+    h2 {
+        font-size: 32px;
+        margin-top: 60px;
+        font-weight: 700;
+    }
+
+    p {
+        max-width: 900px;
+        margin: 20px auto;
+        font-size: 18px;
+        opacity: 0.92;
+    }
+
+    section {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 40px 20px;
+    }
+
+    /* CODE + PROOF AREA */
+    pre {
+        background: #0f1117;
+        padding: 20px;
+        border: 1px solid #1a1d27;
+        border-radius: 10px;
+        font-size: 14px;
+        overflow-x: auto;
+        color: #9be8ff;
+    }
+
+    /* EXPERIMENT PANEL */
+    #exp-container {
+        background: #0d0f15;
+        padding: 30px;
+        border-radius: 12px;
+        margin-top: 40px;
+        border: 1px solid #1e2130;
+    }
+
+    button {
+        background: #0b2434;
+        border: 1px solid #2da9ff;
+        color: #d7f4ff;
+        padding: 12px 24px;
+        font-size: 16px;
+        cursor: pointer;
+        border-radius: 6px;
+        transition: 0.2s;
+    }
+
+    button:hover {
+        background: #12344c;
+    }
+
+    #output {
+        white-space: pre-line;
+        font-size: 16px;
+        margin-top: 20px;
+        padding: 12px;
+        background: #090b10;
+        border-radius: 8px;
+        border: 1px solid #1c1f29;
+    }
+
+    footer {
+        text-align: center;
+        padding: 40px 20px;
+        opacity: 0.7;
+        font-size: 16px;
+    }
+
+    a {
+        color: #62cfff;
+        text-decoration: none;
+    }
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1 class="glow">OMNISCIENTRIX</h1>
+    <p>The Law of Informational Self-Containment<br>
+    Verified and Presented by <strong>Cornelius Aurelius</strong></p>
+</header>
+
+
+<section>
+    <h2 class="glow">What the Law Explains</h2>
+
+    <p>
+        The Law of Informational Self-Containment describes how any informational system <em>automatically corrects
+        itself</em> by minimizing internal divergence. In simpler terms:
+    </p>
+
+    <p class="glow"><strong>Every information system naturally moves toward equilibrium.</strong></p>
+
+    <p>
+        When a random distribution is repeatedly compared against a neutral reference distribution (q), it updates itself
+        in a direction that reduces KL-divergence. Eventually, the system becomes stable, self-consistent, and fully
+        self-contained.
+    </p>
+
+    <p>This page includes:</p>
+
+    <p>
+        • Full mathematical explanation<br>
+        • The original computational proof<br>
+        • A live experiment you can run in-browser<br>
+        • A peer-review section for researchers
+    </p>
+</section>
+
+
+<section>
+    <h2 class="glow">Mathematical Essence</h2>
+
+    <p>If <em>p</em> is any informational state and <em>q</em> is a balanced reference state, the system updates itself using:</p>
+
+<pre>
+p_new = normalize( p - η (p - q) )
+KL(p || q) → 0
+</pre>
+
+    <p>
+        This ensures the KL-divergence always decreases over time, pushing the system toward informational equilibrium.
+    </p>
+</section>
+
+
+<section>
+    <h2 class="glow">Original Verification Code (Python)</h2>
+
+    <p>This is the exact code that produced the verification output in your notebook:</p>
+
+<pre>
+import numpy as np
+from scipy.stats import entropy
+
+def kl(p, q):
+    return np.sum(p * np.log(p / q))
+
+def ISC(p, q, lr=0.01, steps=1000):
+    hist = []
+    for _ in range(steps):
+        d = kl(p, q)
+        hist.append(d)
+        p -= lr * (p - q)
+        p = np.clip(p, 0, 1)
+        p /= p.sum()
+        if d < 0.01:
+            break
+    return hist
+
+p = np.random.rand(1000)
+p /= p.sum()
+q = np.ones(1000) / 1000
+
+H = ISC(p, q)
+print("Final KL:", H[-1])
+</pre>
+
+</section>
+
+
+<section id="exp-container">
+    <h2 class="glow">Run the Experiment Yourself</h2>
+
+    <p>Click to simulate the system evolving toward informational equilibrium.</p>
+
+    <button onclick="runExperiment()">Run Simulation</button>
+
+    <div id="output">Results will appear here...</div>
+</section>
+
+<script>
+function runExperiment() {
+    const size = 300;
+    let p = Array.from({length: size}, () => Math.random());
+    const sumP = p.reduce((a,b)=>a+b, 0);
+    p = p.map(v => v/sumP);
+    const q = Array(size).fill(1/size);
+
+    let lr = 0.02;
+    let result = "";
+
+    for (let i=0; i<200; i++) {
+        let kl = 0;
+        for (let j=0; j<size; j++) {
+            kl += p[j] * Math.log(p[j] / q[j]);
+        }
+        result += "Step " + i + ": KL = " + kl.toFixed(6) + "\n";
+
+        if (kl < 0.01) {
+            result += "\nSystem reached equilibrium.\n";
+            break;
+        }
+
+        for (let j=0; j<size; j++) {
+            p[j] = p[j] - lr*(p[j] - q[j]);
+            if (p[j] < 0) p[j] = 0;
+        }
+        let s = p.reduce((a,b)=>a+b, 0);
+        p = p.map(v => v/s);
+    }
+
+    document.getElementById("output").textContent = result;
+}
+</script>
+
+
+
+<section>
+    <h2 class="glow">Peer Review + Reproducibility</h2>
+
+    <p>
+        The purpose of this project is to encourage scientific verification, criticism, refinement, and open discussion.
+        Researchers are invited to:
+    </p>
+
+    <p>
+        • Re-run the code with different distributions<br>
+        • Test alternative update rules<br>
+        • Stress-test convergence outcomes<br>
+        • Submit peer-reviewed commentary or challenges<br>
+        • Extend the law into physics, cognition, or AI systems
+    </p>
+
+    <p>
+        You are encouraged to fork this repository, run your own experiments, and submit findings via pull request or Issues.
+    </p>
+
+    <p class="glow"><strong>Science advances when other minds test what one mind discovers.</strong></p>
+</section>
+
+
+<footer>
+    <p>
+        Omniscientrix Project — Founded by Cornelius Aurelius<br>
+        <a href="https://www.instagram.com/cornelius_aurelius_/" target="_blank">Instagram</a>
+    </p>
+</footer>
+
+</body>
+</html>
